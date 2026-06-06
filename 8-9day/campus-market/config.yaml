@@ -1,0 +1,20 @@
+# ============================================================
+# 校园二手交易平台 - 配置文件
+# ============================================================
+
+server:
+  port: ":8080"           # 服务监听端口
+  mode: "debug"           # 运行模式: debug | release | test
+
+database:
+  # MySQL DSN 连接串
+  dsn: "root:root123@tcp(127.0.0.1:3306)/campus_market?charset=utf8mb4&parseTime=True&loc=Local"
+
+redis:
+  addr: "localhost:6379"  # Redis 地址
+  password: ""            # Redis 密码
+  db: 0                   # Redis 数据库编号
+
+jwt:
+  secret: "campus-market-secret-2026"  # JWT 签名密钥（生产环境请使用环境变量覆盖）
+  expire_hours: 24                     # Token 过期时间（小时）

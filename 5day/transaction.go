@@ -28,14 +28,14 @@ func main(){
 	result := tx.Model(&Account{}).Where("name = ?","张三").Update("balance",gorm.Expr("balance - ?",100))
 	if result.Error != nil || result.RowsAffected == 0{
 		tx.Rollback()
-		println("张三扣钱是失败")
+		println("张三扣钱时失败")
 		return
 	}
 
 	result = tx.Model(&Account{}).Where("name = ?","李四").Update("balance",gorm.Expr("balance + ?",100))
 	if result.Error != nil || result.RowsAffected == 0{
 		tx.Rollback()
-		println("李四加钱是失败")
+		println("李四加钱时失败")
 		return
 	}
 
