@@ -1,0 +1,16 @@
+# 使用 scratch 空镜像（无需网络拉取基础镜像）
+FROM scratch
+
+# 复制运行时需要的文件
+COPY campus-market /app/campus-market
+COPY config /app/configs/
+COPY uploads /app/uploads/
+
+# 设置工作目录
+WORKDIR /app
+
+# 暴露端口
+EXPOSE 8080
+
+# 启动
+CMD ["./campus-market"]

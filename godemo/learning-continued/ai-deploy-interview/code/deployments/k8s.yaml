@@ -1,0 +1,91 @@
+# deployments/k8s.yaml
+# K8s 部署配置（面试用，展示你了解 K8s 核心概念）
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: campus-market
+  labels:
+    app: campus-market
+spec:
+  replicas: 2  # 两个副本保证高可用
+  selector:
+    matchLabels:
+      app: campus-market
+  template:
+    metadata:
+      labels:
+        app: campus-market
+    spec:
+      containers:
+      - name: app
+        image: campus-market:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+          name: http
+        env:
+        - name: DB_HOST
+          value: "mysql-service"
+        - name: REDIS_HOST
+          value: "redis-service"
+        - name: GIN_MODE
+          value: "release"
+        envFrom:
+        - secretRef:
+            name: campus-market-secrets
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 10
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 10
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: campus-market-service
+  labels:
+    app: campus-market
+spec:
+  type: LoadBalancer
+  selector:
+    app: campus-market
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+    name: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: campus-market-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+  - host: campus.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: campus-market-service
+            port:
+              number: 80

@@ -1,0 +1,30 @@
+# ============================================================
+# 校园二手交易平台 — Viper 配置文件
+# 路径：./configs/config.yaml
+# 敏感信息（密码、密钥）支持通过环境变量覆盖，生产环境请勿直接写在文件中
+# ============================================================
+
+server:
+  port: 8080       # 服务监听端口
+  mode: release    # Gin 运行模式：debug | release | test
+
+mysql:
+  host: 127.0.0.1
+  port: 3307        # MySQL 容器映射到宿主机的端口
+  username: root
+  password: HJBI8qri9Ri2uhnSPppx
+  database: campus_market
+
+redis:
+  host: 127.0.0.1
+  port: 6379
+  password: "11XON517H2KD2MYwiYNT"
+  db: 0
+
+jwt:
+  secret: "bcIFUURFvceBKaATNF8uEMmKjOJuIOLmMSHUqTevToY="
+  expire: 24h      # JWT 过期时间，支持单位：ns/us/ms/s/m/h
+
+ratelimit:
+  rate: 100        # 每秒生成令牌数
+  capacity: 100    # 令牌桶最大容量

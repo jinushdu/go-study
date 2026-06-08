@@ -1,0 +1,50 @@
+### 1. 用户注册
+POST http://localhost:8080/api/register
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "123456",
+  "nickname": "测试用户"
+}
+
+### 2. 用户登录（获取token）
+POST http://localhost:8080/api/login
+Content-Type: application/json
+
+{
+  "username": "testuser",
+  "password": "123456"
+}
+
+### 3. 发布商品（需要token，替换下面的token）
+POST http://localhost:8080/api/goods
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJleHAiOjE3ODA1NTU0NDYsImlhdCI6MTc4MDQ2OTA0Nn0.PcYAkDFgST6ZpDimHZS9sCbPTp_rSMEbV9y-Kic_kGw
+
+{
+  "title": "二手自行车",
+  "description": "9成新，骑了半年，带锁和打气筒",
+  "price": 200
+}
+
+### 4. 获取商品列表（不需要登录）
+GET http://localhost:8080/api/goods?page=1&page_size=10
+
+### 5. 获取商品详情（不需要登录，替换ID为你发布的商品ID）
+GET http://localhost:8080/api/goods/1
+
+### 6. 更新商品（需要token，替换ID和token）
+PUT http://localhost:8080/api/goods/1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJleHAiOjE3ODA1NTU0NDYsImlhdCI6MTc4MDQ2OTA0Nn0.PcYAkDFgST6ZpDimHZS9sCbPTp_rSMEbV9y-Kic_kGw
+
+{
+  "title": "二手自行车（降价）",
+  "description": "9成新，骑了半年，带锁和打气筒，急出",
+  "price": 180
+}
+
+### 7. 删除商品（需要token，替换ID和token）
+DELETE http://localhost:8080/api/goods/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJleHAiOjE3ODA1NTU0NDYsImlhdCI6MTc4MDQ2OTA0Nn0.PcYAkDFgST6ZpDimHZS9sCbPTp_rSMEbV9y-Kic_kGw

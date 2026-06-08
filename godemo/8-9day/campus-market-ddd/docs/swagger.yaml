@@ -1,0 +1,424 @@
+basePath: /
+definitions:
+  api_v1.CreateOrderReq:
+    properties:
+      good_id:
+        type: integer
+    required:
+    - good_id
+    type: object
+  api_v1.LoginReq:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  api_v1.PublishGoodReq:
+    properties:
+      description:
+        type: string
+      price:
+        type: number
+      title:
+        type: string
+    required:
+    - price
+    - title
+    type: object
+  api_v1.RegisterReq:
+    properties:
+      nickname:
+        type: string
+      password:
+        type: string
+      phone:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  api_v1.UpdateGoodReq:
+    properties:
+      description:
+        type: string
+      price:
+        type: number
+      title:
+        type: string
+    required:
+    - price
+    - title
+    type: object
+  campus-market-ddd_pkg_response.Response:
+    properties:
+      code:
+        description: 0=成功, 1=失败
+        type: integer
+      data: {}
+      msg:
+        type: string
+    type: object
+host: localhost:8088
+info:
+  contact: {}
+  description: 基于 DDD 四层架构的校园二手交易平台后端接口
+  title: 校园二手交易平台 API（DDD 架构）
+  version: "2.0"
+paths:
+  /api/v1/goods:
+    get:
+      consumes:
+      - application/json
+      description: 分页获取所有在售商品（公开接口，无需登录）
+      parameters:
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: 每页条数
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 获取失败
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      summary: 获取商品列表
+      tags:
+      - 商品模块
+    post:
+      consumes:
+      - application/json
+      description: 发布一个新的二手商品（需要登录），自动设置发布者为当前用户
+      parameters:
+      - description: 商品信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/api_v1.PublishGoodReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 参数错误/发布失败
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 发布商品
+      tags:
+      - 商品模块
+  /api/v1/goods/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: 删除自己发布的商品（需要登录，只能删除自己的商品）
+      parameters:
+      - description: 商品ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 参数错误/删除失败
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 删除商品
+      tags:
+      - 商品模块
+    get:
+      consumes:
+      - application/json
+      description: 根据商品ID获取单个商品的详细信息，含 Redis 缓存加速（公开接口）
+      parameters:
+      - description: 商品ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 商品不存在
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      summary: 获取商品详情
+      tags:
+      - 商品模块
+    put:
+      consumes:
+      - application/json
+      description: 更新自己发布的商品信息（需要登录，只能修改自己的商品）
+      parameters:
+      - description: 商品ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: 更新信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/api_v1.UpdateGoodReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 参数错误/无权修改
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 更新商品
+      tags:
+      - 商品模块
+  /api/v1/goods/search:
+    get:
+      consumes:
+      - application/json
+      description: 按标题关键词模糊搜索在售商品（公开接口）
+      parameters:
+      - description: 搜索关键词
+        in: query
+        name: keyword
+        required: true
+        type: string
+      - default: 1
+        description: 页码
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: 每页条数
+        in: query
+        name: page_size
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 搜索失败
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      summary: 搜索商品
+      tags:
+      - 商品模块
+  /api/v1/login:
+    post:
+      consumes:
+      - application/json
+      description: 使用用户名和密码登录，返回 JWT Token
+      parameters:
+      - description: 登录信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/api_v1.LoginReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 用户名或密码错误
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      summary: 用户登录
+      tags:
+      - 用户模块
+  /api/v1/orders:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前用户作为买家和卖家的所有订单（需要登录）
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 查询失败
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取我的订单
+      tags:
+      - 订单模块
+    post:
+      consumes:
+      - application/json
+      description: 买家下单购买商品（需要登录），事务保证原子性：创建订单同时更新商品状态
+      parameters:
+      - description: 商品ID
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/api_v1.CreateOrderReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 参数错误/商品不存在/不能购买自己的商品
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 创建订单
+      tags:
+      - 订单模块
+  /api/v1/orders/{id}:
+    get:
+      consumes:
+      - application/json
+      description: 根据订单ID获取订单详情（需要登录，只能查看自己的订单）
+      parameters:
+      - description: 订单ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 订单不存在/无权查看
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取订单详情
+      tags:
+      - 订单模块
+  /api/v1/orders/{id}/cancel:
+    put:
+      consumes:
+      - application/json
+      description: 买家取消待确认的订单，同时恢复商品为在售状态（需要登录，事务保证原子性）
+      parameters:
+      - description: 订单ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 参数错误/无权操作/状态错误
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 取消订单
+      tags:
+      - 订单模块
+  /api/v1/orders/{id}/confirm:
+    put:
+      consumes:
+      - application/json
+      description: 买家确认收货，将订单状态改为已完成（需要登录，只能操作自己的订单）
+      parameters:
+      - description: 订单ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 参数错误/无权操作/状态错误
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 确认收货
+      tags:
+      - 订单模块
+  /api/v1/register:
+    post:
+      consumes:
+      - application/json
+      description: 创建新用户账号，用户名需唯一
+      parameters:
+      - description: 注册信息
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/api_v1.RegisterReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 参数错误/用户名已存在
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      summary: 用户注册
+      tags:
+      - 用户模块
+  /api/v1/upload/image:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 上传商品图片（需要登录），支持 jpg/jpeg/png/gif 格式，最大 5MB
+      parameters:
+      - description: 图片文件
+        in: formData
+        name: image
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 文件格式或大小错误
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 上传图片
+      tags:
+      - 工具模块
+  /api/v1/user/info:
+    get:
+      consumes:
+      - application/json
+      description: 获取当前登录用户的个人信息
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: 未登录/Token无效
+          schema:
+            $ref: '#/definitions/campus-market-ddd_pkg_response.Response'
+      security:
+      - BearerAuth: []
+      summary: 获取用户信息
+      tags:
+      - 用户模块
+securityDefinitions:
+  BearerAuth:
+    description: 输入 Bearer {token}
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

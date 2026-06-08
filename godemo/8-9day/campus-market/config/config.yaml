@@ -1,0 +1,16 @@
+server:
+  port: 8080
+mysql:
+  host: host.docker.internal  # Docker 容器内访问宿主机 MySQL
+  port: 3307                  # 宿主机 MySQL 映射端口
+  username: root
+  password: root123
+  database: campus_market
+redis:
+  host: host.docker.internal  # Docker 容器内访问宿主机 Redis
+  port: 6379
+  password: ""
+  db: 0
+jwt:
+  secret: "campus-market-secret-2026"
+  expire: 24h
